@@ -1,0 +1,6 @@
+@GoodBank.Api_HostAddress = http://localhost:5167
+
+GET {{GoodBank.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

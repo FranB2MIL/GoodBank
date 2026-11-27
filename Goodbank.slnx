@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/GoodBank.Api/GoodBank.Api.csproj" />
+    <Project Path="src/GoodBank.Application/GoodBank.Application.csproj" />
+    <Project Path="src/GoodBank.Domain/GoodBank.Domain.csproj" />
+    <Project Path="src/GoodBank.Infrastructure/GoodBank.Infrastructure.csproj" />
+  </Folder>
+</Solution>

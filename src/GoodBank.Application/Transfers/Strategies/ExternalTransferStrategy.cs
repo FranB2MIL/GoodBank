@@ -1,19 +1,24 @@
 using GoodBank.Application.Abstractions.Gateways;
 using GoodBank.Application.Abstractions.Persistence;
 using GoodBank.Application.Exceptions;
+using GoodBank.Application.Transfers;
+using GoodBank.Application.Transfers.Strategies;
 using GoodBank.Domain.Entities;
-
-namespace GoodBank.Application.Transfers.Strategies;
 
 public sealed class ExternalTransferStrategy : ITransferStrategy
 {
     private readonly IAccountRepository _accounts;
     private readonly IBankGatewayRegistry _gateways;
+    private readonly ExternalTransferSettlement _settlement;
 
-    public ExternalTransferStrategy(IAccountRepository accounts, IBankGatewayRegistry gateways)
+    public ExternalTransferStrategy(
+        IAccountRepository accounts,
+        IBankGatewayRegistry gateways,
+        ExternalTransferSettlement settlement)
     {
         _accounts = accounts;
         _gateways = gateways;
+        _settlement = settlement;
     }
 
     public bool CanHandle(Transfer transfer) => !transfer.IsInternal;
@@ -29,22 +34,6 @@ public sealed class ExternalTransferStrategy : ITransferStrategy
         await _accounts.UpdateAsync(source);
 
         var result = await gateway.SendAsync(transfer);
-
-        switch (result.Outcome)
-        {
-            case ExternalTransferOutcome.Accepted:
-                transfer.Complete();
-                break;
-
-            case ExternalTransferOutcome.Rejected:
-                transfer.Fail(result.Reason ?? "Rechazada por el banco destino.");
-                source.Credit(transfer.Amount);
-                transfer.Reverse();
-                await _accounts.UpdateAsync(source);
-                break;
-
-            case ExternalTransferOutcome.Pending:
-                break;
-        }
+        await _settlement.ApplyAsync(transfer, result);
     }
 }

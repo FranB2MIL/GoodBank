@@ -11,7 +11,8 @@ internal sealed class GlobalExceptionHandler : IExceptionHandler
     {
         var (status, title) = exception switch
         {
-            AccountNotFoundException => (StatusCodes.Status404NotFound, "Cuenta inexistente"),
+            NotFoundException => (StatusCodes.Status404NotFound, "Recurso inexistente"),
+            ConflictException => (StatusCodes.Status409Conflict, "Conflicto"),
             UseCaseException => (StatusCodes.Status400BadRequest, "Solicitud inválida"),
             DomainException => (StatusCodes.Status422UnprocessableEntity, "Regla de negocio violada"),
             _ => (0, null)
